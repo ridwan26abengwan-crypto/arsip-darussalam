@@ -23,25 +23,28 @@
 <body class="min-h-screen">
 @php $bannerImg = file_exists(public_path('images/banner-guru.jpg')) ? asset('images/banner-guru.jpg') : null; @endphp
 
-<header class="banner {{ $bannerImg ? 'banner-img' : '' }} relative overflow-hidden" @if($bannerImg) style="background-image:url('{{ $bannerImg }}')" @endif>
+<header class="relative">
+    @if($bannerImg)
+        <img src="{{ $bannerImg }}" alt="Aplikasi Arsip Madrasah MIS Darussalam - Portal Pengiriman Dokumentasi &amp; File Guru"
+             class="block w-full aspect-[16/9] max-h-[520px] object-cover" style="object-position:center 30%">
+        <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#e8f1ee] to-transparent pointer-events-none"></div>
+    @else
+    <div class="banner relative overflow-hidden">
     <div class="absolute top-3 right-4 flex gap-2 text-xs z-10">
         <span class="bg-white/90 rounded-full px-3 py-1 font-semibold text-gray-700"><span class="inline-block w-2 h-2 rounded-full bg-green-500 mr-1"></span>Status: Online</span>
         <span class="hidden sm:inline bg-white/90 rounded-full px-3 py-1 font-semibold text-gray-700">Auto-Sync: Admin Dashboard &bull; Google Drive &bull; Spreadsheet</span>
     </div>
-    @unless($bannerImg)
     <div class="max-w-6xl mx-auto px-6 py-14 sm:py-20 text-center text-white relative">
-        <div class="text-5xl sm:text-6xl absolute left-6 bottom-4 hidden md:block opacity-90">🕌</div>
         <h1 class="text-3xl sm:text-5xl font-extrabold tracking-wide" style="color:#ffe48a;text-shadow:0 3px 0 #064a2e">APLIKASI ARSIP MADRASAH</h1>
         <div class="inline-block mt-2 px-8 py-1 rounded-md text-2xl sm:text-3xl font-extrabold" style="background:#c9a227;color:#123c2a">MIS DARUSSALAM</div>
         <p class="mt-4"><span class="bg-white/90 text-green-900 text-xs sm:text-sm font-bold rounded-full px-4 py-1.5">PORTAL PENGIRIMAN DOKUMENTASI &amp; FILE GURU (AKSES PUBLIK)</span></p>
     </div>
-    @else
-    <div class="h-44 sm:h-64"></div>
-    @endunless
+    </div>
+    @endif
 </header>
 
-<main class="max-w-5xl mx-auto px-4 -mt-6 pb-10 relative">
-<form method="POST" action="{{ route('kirim-arsip.store') }}" enctype="multipart/form-data" id="kirimForm" class="card p-5 sm:p-6">
+<main class="max-w-5xl mx-auto px-4 -mt-10 sm:-mt-14 pb-10 relative">
+<form method="POST" action="{{ route('kirim-arsip.store') }}" enctype="multipart/form-data" id="kirimForm" class="card p-5 sm:p-8 shadow-xl">
     @csrf
     <h2 class="text-center text-xl sm:text-2xl font-extrabold text-gray-900">FORM PENGISIAN ARSIP &amp; DOKUMENTASI GURU</h2>
     <p class="text-center text-sm text-gray-600 mb-5">Silakan lengkapi data kegiatan dan unggah file pendukung. Data otomatis tersimpan di Dashboard Admin, Google Drive, &amp; Google Sheets.</p>
@@ -55,13 +58,13 @@
         </div>
     @endif
 
-    <div class="grid md:grid-cols-2 gap-5">
+    <div class="grid md:grid-cols-2 gap-5 items-start">
         <div class="space-y-5">
             <section class="card p-4">
                 <h3 class="font-bold text-sm text-green-800 mb-3">INFORMASI GURU</h3>
                 <label class="lbl">Nama Lengkap Guru (beserta gelar)</label>
                 <input class="field mb-3" name="nama_guru" value="{{ old('nama_guru') }}" placeholder="Ust. Ahmad Fauzi, S.Pd." required>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 gap-3">
                     <div>
                         <label class="lbl">Unit / Tingkat</label>
                         <select class="field" name="unit_guru" required>
@@ -81,8 +84,8 @@
                 <select class="field mb-3" name="kategori" required>
                     @foreach($kategori as $k)<option @selected(old('kategori') === $k)>{{ $k }}</option>@endforeach
                 </select>
-                <div class="grid grid-cols-3 gap-3 mb-3">
-                    <div class="col-span-2">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                    <div class="sm:col-span-2">
                         <label class="lbl">Nama / Judul Kegiatan</label>
                         <input class="field" name="nama_arsip" value="{{ old('nama_arsip') }}" placeholder="Peringatan Hari Besar Islam" required>
                     </div>
@@ -99,8 +102,8 @@
         <div class="space-y-5">
             <section class="card p-4">
                 <h3 class="font-bold text-sm text-green-800 mb-3">UNGGAH FILE &amp; DOKUMEN</h3>
-                <label id="dz" class="dz block cursor-pointer text-center rounded-xl border-2 border-dashed border-green-500 bg-green-50/50 py-8 px-3">
-                    <div class="text-4xl text-green-600">☁</div>
+                <label id="dz" class="dz block cursor-pointer text-center rounded-xl border-2 border-dashed border-green-500 bg-green-50/50 py-16 px-3">
+                    <svg class="mx-auto w-12 h-12 text-green-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 18a4 4 0 01-.5-7.97A5.5 5.5 0 0117 8.5a4.5 4.5 0 01.5 9H7zm5-4v-5m0 0l-2 2m2-2l2 2"/></svg>
                     <div class="font-bold text-sm text-gray-800 mt-1">SERET &amp; LEPAS FILE DI SINI, ATAU KLIK UNTUK MEMILIH</div>
                     <div class="text-xs text-gray-500 mt-1">Mendukung: PDF, JPG, PNG, WEBP, DOCX, XLSX (Maksimal 10 MB per file)</div>
                     <input type="file" id="files" name="files[]" multiple class="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp,.docx,.xlsx">
