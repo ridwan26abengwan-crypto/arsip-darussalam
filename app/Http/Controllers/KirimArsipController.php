@@ -102,7 +102,7 @@ class KirimArsipController extends Controller
         }
 
         // Spreadsheet + Drive lewat Google Apps Script (format sama dengan form admin)
-        GoogleSheetService::kirim([
+        $payload = [
             'tipe' => 'arsip',
             'tanggal' => (string) $arsip->tanggal,
             'jenis' => $jenis,
@@ -115,8 +115,18 @@ class KirimArsipController extends Controller
             'sumber' => 'portal-guru',
             'jumlah_file' => count($driveFiles),
             'files' => $driveFiles,
-        ]);
+        ];
 
-        return redirect()->route('kirim-arsip')->with('success', 'Dokumen berhasil dikirim dan tersimpan di arsip. Terima kasih, ' . $data['nama_guru'] . '.');
+        // Data sudah aman di database. Panggilan ke Google (bisa >10 detik) dijalankan
+        // setelah respons dikirim agar browser guru tidak menunggu / timeout.
+        ignore_user_abort(true);
+        @set_time_limit(180);
+        app()->terminating(fn () => GoogleSheetService::kirim($payload));
+
+        $response = redirect()->route('kirim-arsip')->with('success', 'Dokumen berhasil dikirim dan tersimpan di arsip. Terima kasih, ' . $data['nama_guru'] . '.');
+        $response->headers->set('Content-Length', (string) strlen((string) $response->getContent()));
+        $response->headers->set('Connection', 'close');
+
+        return $response;
     }
 }
