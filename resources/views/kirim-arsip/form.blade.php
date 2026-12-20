@@ -71,8 +71,8 @@
 <main class="max-w-5xl mx-auto px-4 -mt-10 sm:-mt-14 pb-10 relative">
 <form method="POST" action="{{ route('kirim-arsip.store') }}" enctype="multipart/form-data" id="kirimForm" class="glass p-5 sm:p-8">
     @csrf
-    <h2 class="text-center text-xl sm:text-2xl font-extrabold judul">FORM PENGISIAN ARSIP &amp; DOKUMENTASI GURU</h2>
-    <p class="text-center text-sm text-gray-600 mb-5">Silakan lengkapi data kegiatan dan unggah file pendukung. Data otomatis tersimpan di Dashboard Admin, Google Drive, &amp; Google Sheets.</p>
+    <h2 class="text-center text-xl sm:text-2xl font-extrabold judul">{{ $judul }}</h2>
+    <p class="text-center text-sm text-gray-600 mb-5">{{ $subjudul }}</p>
 
     @if(session('success'))
         <div class="mb-4 rounded-lg bg-green-50 border border-green-300 text-green-800 px-4 py-3 text-sm font-semibold">{{ session('success') }}</div>
