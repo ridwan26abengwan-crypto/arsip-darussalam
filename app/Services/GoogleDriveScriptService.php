@@ -33,6 +33,7 @@ class GoogleDriveScriptService
     {
         $url = config('arsip_drive.script_url');
         if (empty($url)) {
+            Log::warning('GOOGLE_SCRIPT_URL belum diset; file tidak diupload ke Google Drive.');
             return ['ok' => false, 'reason' => 'empty_url'];
         }
 
