@@ -23,14 +23,20 @@ class KirimArsipController extends Controller
             'judul' => PortalGuru::judul(),
             'subjudul' => PortalGuru::subjudul(),
             'kategori' => KategoriArsip::nama(),
+            'kategoriJenis' => KategoriArsip::semua(),
         ]);
     }
+
+    public const MIMES_FOTO = 'jpg,jpeg,png,webp';
+    public const MIMES_DOKUMEN = 'pdf,doc,docx,xls,xlsx,zip';
 
     public function store(Request $request)
     {
         if (!PortalGuru::aktif()) {
             return response()->view('kirim-arsip.nonaktif', [], 503);
         }
+
+        $foto = KategoriArsip::jenisDari((string) $request->input('kategori')) === 'dokumentasi';
 
         $data = $request->validate([
             'nama_guru' => 'required|string|max:255',
@@ -41,11 +47,11 @@ class KirimArsipController extends Controller
             'tanggal' => 'required|date',
             'keterangan' => 'nullable|string|max:2000',
             'files' => 'required|array|min:1|max:10',
-            'files.*' => 'file|max:10240|mimes:pdf,jpg,jpeg,png,webp,docx,xlsx',
+            'files.*' => 'file|max:10240|mimes:' . ($foto ? self::MIMES_FOTO : self::MIMES_DOKUMEN),
         ], [
             'files.required' => 'Pilih minimal satu file.',
             'files.*.max' => 'Ukuran tiap file maksimal 10 MB.',
-            'files.*.mimes' => 'Format file harus PDF, JPG, PNG, WEBP, DOCX, atau XLSX.',
+            'files.*.mimes' => $foto ? 'Kategori foto hanya menerima JPG, JPEG, PNG, atau WEBP.' : 'Kategori dokumen hanya menerima PDF, Word, Excel, atau ZIP.',
         ]);
 
         // Jenis ditentukan dari kategori DAN isi file: ada foto/video -> dokumentasi.

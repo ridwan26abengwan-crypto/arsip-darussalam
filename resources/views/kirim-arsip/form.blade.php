@@ -130,8 +130,8 @@
                 <label id="dz" class="dz block cursor-pointer text-center rounded-xl border-2 border-dashed border-cyan-500 py-16 px-3">
                     <svg class="mx-auto w-12 h-12 text-cyan-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 18a4 4 0 01-.5-7.97A5.5 5.5 0 0117 8.5a4.5 4.5 0 01.5 9H7zm5-4v-5m0 0l-2 2m2-2l2 2"/></svg>
                     <div class="font-bold text-sm text-gray-800 mt-1">SERET &amp; LEPAS FILE DI SINI, ATAU KLIK UNTUK MEMILIH</div>
-                    <div class="text-xs text-gray-500 mt-1">Mendukung: PDF, JPG, PNG, WEBP, DOCX, XLSX (Maksimal 10 MB per file)</div>
-                    <input type="file" id="files" name="files[]" multiple class="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp,.docx,.xlsx">
+                    <div id="dzHint" class="text-xs text-gray-500 mt-1"></div>
+                    <input type="file" id="files" name="files[]" multiple class="hidden" accept="">
                 </label>
                 <ul id="fileList" class="mt-3 space-y-2 text-sm"></ul>
             </section>
@@ -148,8 +148,26 @@
 <script>
 (function () {
     const input = document.getElementById('files'), list = document.getElementById('fileList'), dz = document.getElementById('dz');
-    const MAX = 10 * 1024 * 1024, OK = /\.(pdf|jpe?g|png|webp|docx|xlsx)$/i;
+    const MAX = 10 * 1024 * 1024;
+    const JENIS = @json($kategoriJenis);
+    const MODE = {
+        dokumentasi: { re: /\.(jpe?g|png|webp)$/i, accept: '.jpg,.jpeg,.png,.webp', hint: 'Mendukung: JPG, JPEG, PNG, WEBP' },
+        file: { re: /\.(pdf|docx?|xlsx?|zip)$/i, accept: '.pdf,.doc,.docx,.xls,.xlsx,.zip', hint: 'Mendukung: PDF, Word (DOC/DOCX), Excel (XLS/XLSX), ZIP' }
+    };
+    const sel = document.querySelector('select[name=kategori]');
+    let mode = MODE.file, OK = mode.re;
     let store = new DataTransfer();
+    function applyMode() {
+        mode = MODE[JENIS[sel.value] === 'dokumentasi' ? 'dokumentasi' : 'file'];
+        OK = mode.re;
+        input.accept = mode.accept;
+        document.getElementById('dzHint').textContent = mode.hint + ' (Maksimal 10 MB per file)';
+        // buang file yang tidak cocok dengan kategori baru
+        const d = new DataTransfer(); let dropped = 0;
+        Array.from(store.files).forEach(f => OK.test(f.name) ? d.items.add(f) : dropped++);
+        store = d; input.files = store.files; render();
+        if (dropped) alert(dropped + ' file dihapus dari daftar karena tidak sesuai kategori yang dipilih.');
+    }
     function size(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.ceil(n / 1024) + ' KB'; }
     function render() {
         list.innerHTML = '';
@@ -170,6 +188,8 @@
         });
         input.files = store.files; render();
     }
+    sel.addEventListener('change', applyMode);
+    applyMode();
     input.addEventListener('change', () => { const picked = Array.from(input.files); input.files = store.files; add(picked); });
     ['dragover', 'dragenter'].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.add('over'); }));
     ['dragleave', 'drop'].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.remove('over'); }));
