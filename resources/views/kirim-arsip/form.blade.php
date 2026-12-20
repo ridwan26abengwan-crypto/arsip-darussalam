@@ -9,14 +9,39 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background: linear-gradient(#e8f1ee, #f6f9f8 40%); }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; min-height: 100vh;
+            background:
+              radial-gradient(900px 500px at 8% 35%, rgba(16,185,129,.18), transparent 60%),
+              radial-gradient(800px 500px at 95% 45%, rgba(245,184,0,.18), transparent 60%),
+              radial-gradient(700px 500px at 50% 100%, rgba(56,189,248,.16), transparent 60%),
+              linear-gradient(#e6f4ee, #f7faf6 45%, #eef6f4); }
         .banner { background: linear-gradient(135deg, #0b5d3b, #12804f 55%, #c9a227 160%); }
-        .banner-img { background-size: cover; background-position: center; }
-        .card { background: #fff; border: 1px solid #e3ebe8; border-radius: 14px; box-shadow: 0 2px 10px rgba(16,80,55,.06); }
-        .field { width: 100%; border: 1px solid #d5e0dc; border-radius: 8px; padding: 8px 12px; font-size: 14px; background: #fff; }
-        .field:focus { outline: 2px solid #1f9d6a55; border-color: #1f9d6a; }
-        .lbl { font-size: 12px; font-weight: 600; color: #3b4a45; margin-bottom: 4px; display: block; }
-        .dz.over { background: #e6f7ee; border-color: #0b8a55; }
+        .card { background: #fff; border: 1px solid #e3ebe8; border-radius: 16px; box-shadow: 0 2px 10px rgba(16,80,55,.06); }
+        .glass { background: rgba(255,255,255,.86); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.9); border-radius: 22px; box-shadow: 0 20px 50px -18px rgba(8,70,45,.35); }
+        .sec { position: relative; overflow: hidden; border-radius: 16px; padding: 18px; border: 1px solid; box-shadow: 0 6px 18px -10px rgba(0,0,0,.18); }
+        .sec::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 5px; }
+        .sec-guru { background: linear-gradient(160deg, #ecfdf5, #fff 60%); border-color: #a7f3d0; }
+        .sec-guru::before { background: linear-gradient(90deg, #059669, #34d399); }
+        .sec-detail { background: linear-gradient(160deg, #fffbeb, #fff 60%); border-color: #fde68a; }
+        .sec-detail::before { background: linear-gradient(90deg, #d97706, #fbbf24); }
+        .sec-upload { background: linear-gradient(160deg, #ecfeff, #fff 60%); border-color: #a5f3fc; }
+        .sec-upload::before { background: linear-gradient(90deg, #0891b2, #38bdf8); }
+        .sec h3 { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 14px; letter-spacing: .02em; margin: 4px 0 14px; color: #14342a; }
+        .step { width: 26px; height: 26px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: #fff; box-shadow: 0 4px 10px -3px rgba(0,0,0,.35); }
+        .sec-guru .step { background: linear-gradient(135deg, #059669, #34d399); }
+        .sec-detail .step { background: linear-gradient(135deg, #d97706, #fbbf24); }
+        .sec-upload .step { background: linear-gradient(135deg, #0891b2, #38bdf8); }
+        .field { width: 100%; border: 1px solid #d5e0dc; border-radius: 10px; padding: 9px 12px; font-size: 14px; background: rgba(255,255,255,.95); transition: .15s; }
+        .field:hover { border-color: #9ccbb8; }
+        .sec-guru .field:focus { outline: 3px solid #10b98133; border-color: #10b981; }
+        .sec-detail .field:focus { outline: 3px solid #f59e0b33; border-color: #f59e0b; }
+        .lbl { font-size: 12px; font-weight: 700; color: #3b4a45; margin-bottom: 4px; display: block; }
+        .dz { background: linear-gradient(135deg, #ecfeff, #f0fdf4); transition: .2s; }
+        .dz:hover, .dz.over { background: linear-gradient(135deg, #cffafe, #dcfce7); border-color: #0891b2; transform: translateY(-1px); }
+        .btn-kirim { background: linear-gradient(135deg, #047857, #10b981 55%, #f5b800 160%); box-shadow: 0 12px 24px -10px rgba(4,120,87,.6); transition: .2s; }
+        .btn-kirim:hover { transform: translateY(-2px); box-shadow: 0 16px 28px -10px rgba(4,120,87,.7); filter: brightness(1.05); }
+        .btn-kirim:disabled { opacity: .7; cursor: wait; transform: none; }
+        .judul { background: linear-gradient(90deg, #065f46, #059669 50%, #b45309); -webkit-background-clip: text; background-clip: text; color: transparent; }
     </style>
     @include('components.favicon')
 </head>
@@ -44,9 +69,9 @@
 </header>
 
 <main class="max-w-5xl mx-auto px-4 -mt-10 sm:-mt-14 pb-10 relative">
-<form method="POST" action="{{ route('kirim-arsip.store') }}" enctype="multipart/form-data" id="kirimForm" class="card p-5 sm:p-8 shadow-xl">
+<form method="POST" action="{{ route('kirim-arsip.store') }}" enctype="multipart/form-data" id="kirimForm" class="glass p-5 sm:p-8">
     @csrf
-    <h2 class="text-center text-xl sm:text-2xl font-extrabold text-gray-900">FORM PENGISIAN ARSIP &amp; DOKUMENTASI GURU</h2>
+    <h2 class="text-center text-xl sm:text-2xl font-extrabold judul">FORM PENGISIAN ARSIP &amp; DOKUMENTASI GURU</h2>
     <p class="text-center text-sm text-gray-600 mb-5">Silakan lengkapi data kegiatan dan unggah file pendukung. Data otomatis tersimpan di Dashboard Admin, Google Drive, &amp; Google Sheets.</p>
 
     @if(session('success'))
@@ -60,8 +85,8 @@
 
     <div class="grid md:grid-cols-2 gap-5 items-start">
         <div class="space-y-5">
-            <section class="card p-4">
-                <h3 class="font-bold text-sm text-green-800 mb-3">INFORMASI GURU</h3>
+            <section class="sec sec-guru">
+                <h3><span class="step">1</span>INFORMASI GURU</h3>
                 <label class="lbl">Nama Lengkap Guru (beserta gelar)</label>
                 <input class="field mb-3" name="nama_guru" value="{{ old('nama_guru') }}" placeholder="Ust. Ahmad Fauzi, S.Pd." required>
                 <div class="grid grid-cols-1 gap-3">
@@ -78,8 +103,8 @@
                 </div>
             </section>
 
-            <section class="card p-4">
-                <h3 class="font-bold text-sm text-green-800 mb-3">DETAIL DOKUMENTASI &amp; KEGIATAN</h3>
+            <section class="sec sec-detail">
+                <h3><span class="step">2</span>DETAIL DOKUMENTASI &amp; KEGIATAN</h3>
                 <label class="lbl">Kategori Dokumen / Arsip</label>
                 <select class="field mb-3" name="kategori" required>
                     @foreach($kategori as $k)<option @selected(old('kategori') === $k)>{{ $k }}</option>@endforeach
@@ -100,10 +125,10 @@
         </div>
 
         <div class="space-y-5">
-            <section class="card p-4">
-                <h3 class="font-bold text-sm text-green-800 mb-3">UNGGAH FILE &amp; DOKUMEN</h3>
-                <label id="dz" class="dz block cursor-pointer text-center rounded-xl border-2 border-dashed border-green-500 bg-green-50/50 py-16 px-3">
-                    <svg class="mx-auto w-12 h-12 text-green-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 18a4 4 0 01-.5-7.97A5.5 5.5 0 0117 8.5a4.5 4.5 0 01.5 9H7zm5-4v-5m0 0l-2 2m2-2l2 2"/></svg>
+            <section class="sec sec-upload">
+                <h3><span class="step">3</span>UNGGAH FILE &amp; DOKUMEN</h3>
+                <label id="dz" class="dz block cursor-pointer text-center rounded-xl border-2 border-dashed border-cyan-500 py-16 px-3">
+                    <svg class="mx-auto w-12 h-12 text-cyan-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 18a4 4 0 01-.5-7.97A5.5 5.5 0 0117 8.5a4.5 4.5 0 01.5 9H7zm5-4v-5m0 0l-2 2m2-2l2 2"/></svg>
                     <div class="font-bold text-sm text-gray-800 mt-1">SERET &amp; LEPAS FILE DI SINI, ATAU KLIK UNTUK MEMILIH</div>
                     <div class="text-xs text-gray-500 mt-1">Mendukung: PDF, JPG, PNG, WEBP, DOCX, XLSX (Maksimal 10 MB per file)</div>
                     <input type="file" id="files" name="files[]" multiple class="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp,.docx,.xlsx">
@@ -114,7 +139,7 @@
         </div>
     </div>
 
-    <button id="btnKirim" type="submit" class="mt-5 w-full rounded-lg py-3 font-bold text-white text-sm sm:text-base" style="background:linear-gradient(#1fa56e,#0f7c4f)">KIRIM DOKUMEN &amp; SIMPAN KE ARSIP</button>
+    <button id="btnKirim" type="submit" class="btn-kirim mt-6 w-full rounded-xl py-3.5 font-extrabold text-white text-sm sm:text-base tracking-wide cursor-pointer">KIRIM DOKUMEN &amp; SIMPAN KE ARSIP</button>
     <p class="text-center text-xs text-gray-500 mt-3">✓ Data otomatis tersimpan di Database Admin &bull; Terunggah ke Google Drive &bull; Tercatat di Google Spreadsheet</p>
 </form>
 <p class="text-center text-xs text-gray-500 mt-6">&copy; {{ date('Y') }} MIS Darussalam. Semua Hak Cipta Dilindungi. Sistem Integrasi Cloud.</p>
