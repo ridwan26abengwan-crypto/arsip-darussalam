@@ -105,8 +105,8 @@
                 <label id="dz" class="dz block cursor-pointer text-center rounded-xl border-2 border-dashed border-green-500 bg-green-50/50 py-8 px-3">
                     <div class="text-4xl text-green-600">☁</div>
                     <div class="font-bold text-sm text-gray-800 mt-1">SERET &amp; LEPAS FILE DI SINI, ATAU KLIK UNTUK MEMILIH</div>
-                    <div class="text-xs text-gray-500 mt-1">Mendukung: PDF, JPG, PNG, DOCX, XLSX (Maksimal 10 MB per file)</div>
-                    <input type="file" id="files" name="files[]" multiple class="hidden" accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx">
+                    <div class="text-xs text-gray-500 mt-1">Mendukung: PDF, JPG, PNG, WEBP, DOCX, XLSX (Maksimal 10 MB per file)</div>
+                    <input type="file" id="files" name="files[]" multiple class="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp,.docx,.xlsx">
                 </label>
                 <ul id="fileList" class="mt-3 space-y-2 text-sm"></ul>
             </section>
@@ -129,7 +129,7 @@
 <script>
 (function () {
     const input = document.getElementById('files'), list = document.getElementById('fileList'), dz = document.getElementById('dz');
-    const MAX = 10 * 1024 * 1024, OK = /\.(pdf|jpe?g|png|docx|xlsx)$/i;
+    const MAX = 10 * 1024 * 1024, OK = /\.(pdf|jpe?g|png|webp|docx|xlsx)$/i;
     let store = new DataTransfer();
     function size(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.ceil(n / 1024) + ' KB'; }
     function render() {

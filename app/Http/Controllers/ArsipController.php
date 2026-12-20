@@ -20,7 +20,7 @@ class ArsipController extends Controller {
             $kelas = 'I';
         }
 
-        $query = Arsip::withCount('files')
+        $query = Arsip::withCount('files')->with('files:id,arsip_id,path_file,tipe_file')
             ->where('jenis', $jenis)
             ->orderByDesc('tanggal')
             ->orderByDesc('id');

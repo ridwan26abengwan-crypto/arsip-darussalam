@@ -49,7 +49,7 @@ class GoogleDriveScriptService
                 return ['ok' => false, 'reason' => 'read_failed'];
             }
 
-            $kategori = self::tentukanKategori($jenis, $file);
+            $kategori = $meta['kategori'] ?? self::tentukanKategori($jenis, $file);
             $prefix = date('Ymd_His') . '_';
             $cleanName = $prefix . $file->getClientOriginalName();
 
@@ -62,6 +62,7 @@ class GoogleDriveScriptService
                 'tanggal'     => $meta['tanggal'] ?? null,
                 'keterangan'  => $meta['keterangan'] ?? null,
                 'nama_file'   => $cleanName,
+                'ekstensi'    => strtolower($file->getClientOriginalExtension()),
                 'mime_type'   => $file->getMimeType() ?: 'application/octet-stream',
                 'file_base64' => base64_encode($rawContent),
             ];
