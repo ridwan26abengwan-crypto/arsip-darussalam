@@ -6,28 +6,35 @@ use App\Models\ArsipFile;
 use App\Services\GoogleDriveScriptService;
 use App\Services\GoogleSheetService;
 use App\Support\KategoriArsip;
+use App\Support\PortalGuru;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class KirimArsipController extends Controller
 {
-    public const UNITS = [
-        'MIS Darussalam (Madrasah Ibtidaiyah)',
-    ];
-
     public function form()
     {
+        if (!PortalGuru::aktif()) {
+            return response()->view('kirim-arsip.nonaktif', [], 503);
+        }
+
         return view('kirim-arsip.form', [
-            'units' => self::UNITS,
+            'units' => PortalGuru::units(),
+            'judul' => PortalGuru::judul(),
+            'subjudul' => PortalGuru::subjudul(),
             'kategori' => KategoriArsip::nama(),
         ]);
     }
 
     public function store(Request $request)
     {
+        if (!PortalGuru::aktif()) {
+            return response()->view('kirim-arsip.nonaktif', [], 503);
+        }
+
         $data = $request->validate([
             'nama_guru' => 'required|string|max:255',
-            'unit_guru' => 'required|string|max:255',
+            'unit_guru' => ['required', 'string', 'max:255', Rule::in(PortalGuru::units())],
             'mapel_guru' => 'required|string|max:255',
             'kategori' => ['required', Rule::in(KategoriArsip::nama())],
             'nama_arsip' => 'required|string|max:255',
@@ -132,7 +139,7 @@ class KirimArsipController extends Controller
             GoogleSheetService::kirim($payload);
         });
 
-        $response = redirect()->route('kirim-arsip')->with('success', 'Dokumen berhasil dikirim dan tersimpan di arsip. Terima kasih, ' . $data['nama_guru'] . '.');
+        $response = redirect()->route('kirim-arsip')->with('success', PortalGuru::pesanSukses() . ' (' . $data['nama_guru'] . ')');
         $response->headers->set('Content-Length', (string) strlen((string) $response->getContent()));
         $response->headers->set('Connection', 'close');
 

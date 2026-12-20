@@ -134,6 +134,64 @@
                         </button>
                     </form>
                 </div>
+
+                <!-- Kartu 3: Pengaturan Halaman Guru -->
+                <div id="portal-guru" class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+                    <div class="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
+                        <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center text-lg">🧑‍🏫</div>
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800">Halaman Pengiriman Guru</h3>
+                            <p class="text-xs text-slate-500">Atur halaman publik tempat guru mengirim arsip & dokumentasi</p>
+                        </div>
+                    </div>
+
+                    @if(session('success_portal'))
+                        <div class="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium">{{ session('success_portal') }}</div>
+                    @endif
+
+                    <div class="mb-5 flex flex-wrap items-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <span class="text-xs font-semibold text-slate-500">Link untuk guru:</span>
+                        <input id="portalUrl" readonly value="{{ $portal['url'] }}" class="flex-1 min-w-[240px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm">
+                        <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('portalUrl').value); this.textContent='Tersalin';" class="px-3 py-1.5 rounded-lg bg-[#0B4D2B] text-white text-xs font-bold cursor-pointer">Salin</button>
+                        <a href="{{ $portal['url'] }}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold">Buka halaman</a>
+                    </div>
+
+                    <form action="{{ route('setting.portal') }}" method="POST" class="space-y-4">
+                        @csrf
+                        <label class="flex items-center gap-3 cursor-pointer">
+                            <input type="checkbox" name="portal_aktif" value="1" class="w-5 h-5 accent-emerald-700" {{ $portal['aktif'] ? 'checked' : '' }}>
+                            <span class="text-sm font-semibold text-slate-700">Halaman pengiriman guru aktif <span class="font-normal text-slate-500">(matikan untuk menutup sementara)</span></span>
+                        </label>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Judul form</label>
+                                <input type="text" name="portal_judul" required maxlength="150" value="{{ old('portal_judul', $portal['judul']) }}" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#0B4D2B] outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Pesan setelah berhasil kirim</label>
+                                <input type="text" name="portal_sukses" maxlength="200" value="{{ old('portal_sukses', $portal['sukses']) }}" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#0B4D2B] outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Keterangan di bawah judul</label>
+                            <textarea name="portal_subjudul" rows="2" maxlength="400" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#0B4D2B] outline-none">{{ old('portal_subjudul', $portal['subjudul']) }}</textarea>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Pilihan Unit / Tingkat <span class="font-normal text-slate-400">(satu per baris)</span></label>
+                                <textarea name="portal_unit" rows="5" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#0B4D2B] outline-none font-mono text-sm">{{ old('portal_unit', $portal['unit']) }}</textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Kategori arsip <span class="font-normal text-slate-400">(satu per baris: Nama | dokumentasi atau file)</span></label>
+                                <textarea name="portal_kategori" rows="5" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#0B4D2B] outline-none font-mono text-sm">{{ old('portal_kategori', $portal['kategori']) }}</textarea>
+                                <p class="text-xs text-slate-400 mt-1">Dipakai juga di form admin. Kosongkan lalu simpan untuk kembali ke daftar bawaan. "dokumentasi" = menu Arsip Dokumentasi, "file" = Arsip File.</p>
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#0B4D2B] hover:bg-[#08381F] text-white font-bold text-sm shadow cursor-pointer">Simpan Pengaturan Halaman Guru</button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
     </main>

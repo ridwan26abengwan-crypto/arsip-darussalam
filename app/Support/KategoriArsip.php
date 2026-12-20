@@ -7,7 +7,23 @@ class KategoriArsip
     /** @return array<string,string> nama => jenis */
     public static function semua(): array
     {
-        return (array) config('kategori_arsip', []);
+        // Diatur admin di Pengaturan > Halaman Guru ("Nama | dokumentasi|file"); default dari config.
+        $teks = (string) PortalGuru::get('kategori_arsip_custom', '');
+        $hasil = [];
+        foreach (PortalGuru::baris($teks) as $baris) {
+            [$nama, $jenis] = array_pad(array_map('trim', explode('|', $baris, 2)), 2, 'file');
+            $nama = str_replace(',', ' ', $nama);
+            if ($nama !== '') {
+                $hasil[$nama] = $jenis === 'dokumentasi' ? 'dokumentasi' : 'file';
+            }
+        }
+        return $hasil ?: (array) config('kategori_arsip', []);
+    }
+
+    /** Teks "Nama | jenis" per baris untuk textarea pengaturan. */
+    public static function keTeks(): string
+    {
+        return implode("\n", array_map(fn ($n, $j) => "$n | $j", array_keys(self::semua()), self::semua()));
     }
 
     public static function nama(): array

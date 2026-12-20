@@ -16,7 +16,17 @@ class SettingController extends Controller {
         $schoolAddress = Setting::getValue('school_address', '');
         $user = Auth::user();
 
-        return view('setting.index', compact('appName', 'appLogo', 'schoolAddress', 'user'));
+        $portal = [
+            'aktif' => \App\Support\PortalGuru::aktif(),
+            'judul' => \App\Support\PortalGuru::judul(),
+            'subjudul' => \App\Support\PortalGuru::subjudul(),
+            'sukses' => \App\Support\PortalGuru::pesanSukses(),
+            'unit' => implode("\n", \App\Support\PortalGuru::units()),
+            'kategori' => \App\Support\KategoriArsip::keTeks(),
+            'url' => url('/kirim-arsip'),
+        ];
+
+        return view('setting.index', compact('appName', 'appLogo', 'schoolAddress', 'user', 'portal'));
     }
 
     public function update(Request $request) {
@@ -40,6 +50,27 @@ class SettingController extends Controller {
 
         return redirect()->route('setting.index')
             ->with('success', 'Pengaturan aplikasi, alamat sekolah & logo berhasil disimpan!');
+    }
+
+    public function updatePortal(Request $request) {
+        $request->validate([
+            'portal_judul' => 'required|string|max:150',
+            'portal_subjudul' => 'nullable|string|max:400',
+            'portal_sukses' => 'nullable|string|max:200',
+            'portal_unit' => 'required|string|max:2000',
+            'portal_kategori' => 'nullable|string|max:5000',
+        ]);
+
+        Setting::setValue('portal_aktif', $request->boolean('portal_aktif') ? '1' : '0');
+        Setting::setValue('portal_judul', trim($request->portal_judul));
+        Setting::setValue('portal_subjudul', trim((string) $request->portal_subjudul));
+        Setting::setValue('portal_sukses', trim((string) $request->portal_sukses));
+        Setting::setValue('portal_unit', implode("\n", \App\Support\PortalGuru::baris($request->portal_unit)));
+        // Kosong = kembali ke daftar default (config/kategori_arsip.php)
+        Setting::setValue('kategori_arsip_custom', implode("\n", \App\Support\PortalGuru::baris((string) $request->portal_kategori)));
+
+        return redirect()->route('setting.index', ['#portal-guru'])
+            ->with('success_portal', 'Pengaturan halaman guru berhasil disimpan!');
     }
 
     public function updateAccount(Request $request) {

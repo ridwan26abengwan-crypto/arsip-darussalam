@@ -34,6 +34,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/pengaturan', [SettingController::class, 'index'])->name('setting.index');
     Route::post('/pengaturan', [SettingController::class, 'update'])->name('setting.update');
+    Route::post('/pengaturan/portal-guru', [SettingController::class, 'updatePortal'])->name('setting.portal');
     Route::post('/pengaturan/akun', [SettingController::class, 'updateAccount'])->name('setting.account');
 });
 
