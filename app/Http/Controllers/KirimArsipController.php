@@ -20,17 +20,11 @@ class KirimArsipController extends Controller
         return view('kirim-arsip.form', [
             'units' => self::UNITS,
             'kategori' => KategoriArsip::nama(),
-            'pinAktif' => !empty(config('arsip_drive.guru_pin')),
         ]);
     }
 
     public function store(Request $request)
     {
-        $pin = (string) config('arsip_drive.guru_pin');
-        if ($pin === '') {
-            return back()->withInput()->withErrors(['pin' => 'Portal belum aktif: PIN guru belum diatur oleh admin.']);
-        }
-
         $data = $request->validate([
             'nama_guru' => 'required|string|max:255',
             'unit_guru' => 'required|string|max:255',
@@ -41,16 +35,11 @@ class KirimArsipController extends Controller
             'keterangan' => 'nullable|string|max:2000',
             'files' => 'required|array|min:1|max:10',
             'files.*' => 'file|max:10240|mimes:pdf,jpg,jpeg,png,webp,docx,xlsx',
-            'pin' => 'required|string',
         ], [
             'files.required' => 'Pilih minimal satu file.',
             'files.*.max' => 'Ukuran tiap file maksimal 10 MB.',
             'files.*.mimes' => 'Format file harus PDF, JPG, PNG, WEBP, DOCX, atau XLSX.',
         ]);
-
-        if (!hash_equals($pin, trim($data['pin']))) {
-            return back()->withInput($request->except('pin'))->withErrors(['pin' => 'PIN guru salah.']);
-        }
 
         // Jenis ditentukan dari kategori DAN isi file: ada foto/video -> dokumentasi.
         $jenis = KategoriArsip::jenisDari($data['kategori']);

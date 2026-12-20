@@ -54,9 +54,6 @@
             <ul class="list-disc pl-5">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
         </div>
     @endif
-    @unless($pinAktif)
-        <div class="mb-4 rounded-lg bg-yellow-50 border border-yellow-300 text-yellow-800 px-4 py-3 text-sm">Portal belum aktif: variabel <code>GURU_PORTAL_PIN</code> belum diatur.</div>
-    @endunless
 
     <div class="grid md:grid-cols-2 gap-5">
         <div class="space-y-5">
@@ -111,12 +108,6 @@
                 <ul id="fileList" class="mt-3 space-y-2 text-sm"></ul>
             </section>
 
-            <section class="card p-4">
-                <h3 class="font-bold text-sm text-green-800 mb-3">VERIFIKASI KEAMANAN</h3>
-                <label class="lbl">PIN Guru (Verifikasi Akses)</label>
-                <input type="password" class="field" name="pin" inputmode="numeric" autocomplete="off" placeholder="••••••" required>
-                <p class="text-xs text-gray-500 mt-2">*Masukkan PIN khusus guru MIS Darussalam untuk verifikasi pengiriman.</p>
-            </section>
         </div>
     </div>
 
