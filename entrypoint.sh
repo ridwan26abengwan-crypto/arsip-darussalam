@@ -9,6 +9,7 @@ mkdir -p storage/framework/sessions storage/framework/views storage/framework/ca
 chown -R www-data:www-data storage bootstrap/cache
 
 php artisan migrate --force || true
+php artisan db:seed --class=AdminSeeder --force || true
 php artisan config:clear || true
 php artisan route:clear || true
 php artisan view:clear || true
