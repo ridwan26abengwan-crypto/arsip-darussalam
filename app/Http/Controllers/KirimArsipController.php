@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Arsip;
 use App\Models\ArsipFile;
+use App\Services\GoogleDriveScriptService;
 use App\Services\GoogleSheetService;
 use Illuminate\Http\Request;
 
@@ -44,19 +45,30 @@ class KirimArsipController extends Controller
             'tanggal' => 'required|date',
             'keterangan' => 'nullable|string|max:2000',
             'files' => 'required|array|min:1|max:10',
-            'files.*' => 'file|max:10240|mimes:pdf,jpg,jpeg,png,docx,xlsx',
+            'files.*' => 'file|max:10240|mimes:pdf,jpg,jpeg,png,webp,docx,xlsx',
             'pin' => 'required|string',
         ], [
             'files.required' => 'Pilih minimal satu file.',
             'files.*.max' => 'Ukuran tiap file maksimal 10 MB.',
-            'files.*.mimes' => 'Format file harus PDF, JPG, PNG, DOCX, atau XLSX.',
+            'files.*.mimes' => 'Format file harus PDF, JPG, PNG, WEBP, DOCX, atau XLSX.',
         ]);
 
         if (!hash_equals($pin, trim($data['pin']))) {
             return back()->withInput($request->except('pin'))->withErrors(['pin' => 'PIN guru salah.']);
         }
 
+        // Jenis ditentukan dari kategori DAN isi file: ada foto/video -> dokumentasi.
         $jenis = self::KATEGORI[$data['kategori']];
+        $kategoriFile = [];
+        foreach ($request->file('files') as $i => $f) {
+            $ext = strtolower($f->getClientOriginalExtension() ?: pathinfo($f->getClientOriginalName(), PATHINFO_EXTENSION));
+            $mime = strtolower((string) $f->getMimeType());
+            $k = ArsipFile::kategoriDariEkstensi($ext);
+            if ($k === 'dokumen' && str_starts_with($mime, 'image/')) $k = 'foto';
+            if ($k === 'dokumen' && str_starts_with($mime, 'video/')) $k = 'video';
+            $kategoriFile[$i] = $k === 'dokumen' ? 'file' : $k;
+            if ($k !== 'dokumen') $jenis = 'dokumentasi';
+        }
 
         $ket = trim(
             'Dikirim oleh: ' . $data['nama_guru'] . ' (' . $data['unit_guru'] . ', ' . $data['mapel_guru'] . ')'
@@ -79,8 +91,9 @@ class KirimArsipController extends Controller
         $driveFiles = [];
         $maxDrive = (int) config('arsip_drive.max_bytes', 25 * 1024 * 1024);
         $stamp = date('Ymd_His');
+        $uploads = [];
 
-        foreach ($request->file('files') as $file) {
+        foreach ($request->file('files') as $i => $file) {
             $path = $file->store('arsip/' . $jenis, 'public');
             ArsipFile::create([
                 'arsip_id' => $arsip->id,
@@ -90,12 +103,15 @@ class KirimArsipController extends Controller
                 'ukuran' => $file->getSize(),
             ]);
 
+            $uploads[] = [$file, $kategoriFile[$i]];
             if ($file->getSize() <= $maxDrive) {
                 $name = $stamp . '_' . $file->getClientOriginalName();
                 $driveFiles[] = [
                     'nama_file' => $name,
                     'name' => $name,
                     'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
+                    'ekstensi' => strtolower($file->getClientOriginalExtension()),
+                    'kategori' => $kategoriFile[$i],
                     'base64' => base64_encode(file_get_contents($file->getRealPath())),
                 ];
             }
@@ -112,6 +128,7 @@ class KirimArsipController extends Controller
             'unit' => $data['unit_guru'],
             'mapel' => $data['mapel_guru'],
             'kategori' => $data['kategori'],
+            'kategori_file' => array_values(array_unique($kategoriFile)),
             'sumber' => 'portal-guru',
             'jumlah_file' => count($driveFiles),
             'files' => $driveFiles,
@@ -121,7 +138,14 @@ class KirimArsipController extends Controller
         // setelah respons dikirim agar browser guru tidak menunggu / timeout.
         ignore_user_abort(true);
         @set_time_limit(180);
-        app()->terminating(fn () => GoogleSheetService::kirim($payload));
+        $meta = ['nama_arsip' => $arsip->nama_arsip, 'tanggal' => (string) $arsip->tanggal, 'keterangan' => $ket];
+        app()->terminating(function () use ($payload, $uploads, $jenis, $meta) {
+            // Satu upload per file ke Drive dengan kategori foto/video/file (menentukan folder Drive)
+            foreach ($uploads as [$file, $kat]) {
+                GoogleDriveScriptService::uploadFile($file, $jenis, $meta + ['kategori' => $kat]);
+            }
+            GoogleSheetService::kirim($payload);
+        });
 
         $response = redirect()->route('kirim-arsip')->with('success', 'Dokumen berhasil dikirim dan tersimpan di arsip. Terima kasih, ' . $data['nama_guru'] . '.');
         $response->headers->set('Content-Length', (string) strlen((string) $response->getContent()));

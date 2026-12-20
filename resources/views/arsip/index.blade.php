@@ -135,6 +135,13 @@
                         <tr class="hover:bg-slate-50">
                             <td class="px-6 py-4 font-semibold text-slate-800">
                                 {{ $item->nama_arsip }}
+                                @php $kat = $item->files->groupBy(fn($f) => $f->kategori_media)->map->count(); @endphp
+                                <div class="flex flex-wrap gap-1 mt-1">
+                                    @if($kat->get('foto'))<span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-bold">📷 {{ $kat['foto'] }} Foto</span>@endif
+                                    @if($kat->get('video'))<span class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 text-[11px] font-bold">🎥 {{ $kat['video'] }} Video</span>@endif
+                                    @if($kat->get('dokumen'))<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">📄 {{ $kat['dokumen'] }} Dokumen</span>@endif
+                                    @if($item->sumber === 'portal-guru')<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold">Portal Guru{{ $item->nama_guru ? ' · ' . $item->nama_guru : '' }}</span>@endif
+                                </div>
                                 @if($item->keterangan)
                                     <p class="text-xs font-normal text-slate-500 mt-0.5">{{ $item->keterangan }}</p>
                                 @endif
