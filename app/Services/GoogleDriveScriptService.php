@@ -58,6 +58,7 @@ class GoogleDriveScriptService
                 'jenis'       => $jenis,
                 'kategori'    => $kategori,
                 'kelas'       => $meta['kelas'] ?? null,
+                'kategori_arsip' => $meta['kategori_arsip'] ?? null,
                 'nama_arsip'  => $meta['nama_arsip'] ?? null,
                 'tanggal'     => $meta['tanggal'] ?? null,
                 'keterangan'  => $meta['keterangan'] ?? null,

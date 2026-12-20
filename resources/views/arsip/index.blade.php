@@ -140,6 +140,7 @@
                                     @if($kat->get('foto'))<span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-bold">📷 {{ $kat['foto'] }} Foto</span>@endif
                                     @if($kat->get('video'))<span class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 text-[11px] font-bold">🎥 {{ $kat['video'] }} Video</span>@endif
                                     @if($kat->get('dokumen'))<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">📄 {{ $kat['dokumen'] }} Dokumen</span>@endif
+                                    @if($item->kategori_kirim)<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold">🏷 {{ $item->kategori_kirim }}</span>@endif
                                     @if($item->sumber === 'portal-guru')<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold">Portal Guru{{ $item->nama_guru ? ' · ' . $item->nama_guru : '' }}</span>@endif
                                 </div>
                                 @if($item->keterangan)
@@ -195,6 +196,20 @@
                         <select name="kelas" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#0B4D2B] outline-none">
                             @foreach($daftarKelas as $k)
                                 <option value="{{ $k }}" {{ $kelas === $k ? 'selected' : '' }}>Kelas {{ $k }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
+
+                @if($jenis !== 'sarana')
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Kategori</label>
+                        <select name="kategori_arsip" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#0B4D2B] outline-none">
+                            <option value="">— Pilih kategori —</option>
+                            @foreach(\App\Support\KategoriArsip::semua() as $namaKat => $jenisKat)
+                                @if($jenisKat === $jenis)
+                                    <option value="{{ $namaKat }}" @selected(old('kategori_arsip') === $namaKat)>{{ $namaKat }}</option>
+                                @endif
                             @endforeach
                         </select>
                     </div>

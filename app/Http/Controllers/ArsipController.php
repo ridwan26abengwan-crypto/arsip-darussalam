@@ -39,6 +39,7 @@ class ArsipController extends Controller {
             'nama_arsip' => 'required|string|max:255',
             'jenis' => 'required|in:dokumentasi,file,sarana',
             'kelas' => 'nullable|in:I,II,III,IV,V,VI',
+            'kategori_arsip' => ['nullable', \Illuminate\Validation\Rule::in(\App\Support\KategoriArsip::nama())],
             'tanggal' => 'required|date',
             'keterangan' => 'nullable|string',
             'files.*' => 'required|file|max:2097152',
@@ -48,6 +49,7 @@ class ArsipController extends Controller {
             'nama_arsip' => $request->nama_arsip,
             'jenis' => $request->jenis,
             'kelas' => $request->jenis === 'sarana' ? $request->kelas : null,
+            'kategori_kirim' => $request->jenis === 'sarana' ? null : $request->kategori_arsip,
             'tanggal' => $request->tanggal,
             'keterangan' => $request->keterangan,
         ]);
@@ -57,6 +59,7 @@ class ArsipController extends Controller {
                 $path = $file->store('arsip/' . $request->jenis, 'public');
 GoogleDriveScriptService::uploadFile($file, $request->jenis, [
                     'kelas'      => $arsip->kelas,
+                    'kategori_arsip' => $arsip->kategori_kirim,
                     'nama_arsip' => $arsip->nama_arsip,
                     'tanggal'    => (string) $arsip->tanggal,
                     'keterangan' => $arsip->keterangan,
@@ -99,6 +102,7 @@ GoogleDriveScriptService::uploadFile($file, $request->jenis, [
             'tanggal'     => $arsip->tanggal,
             'jenis'       => $arsip->jenis . ($arsip->kelas ? ' - Kelas ' . $arsip->kelas : ''),
             'nama_arsip'  => $arsip->nama_arsip,
+            'kategori_arsip' => $arsip->kategori_kirim,
             'keterangan'  => $arsip->keterangan ?? '',
             'jumlah_file' => $request->hasFile('files') ? count($request->file('files')) : 0,
             'files'       => $driveFiles,
