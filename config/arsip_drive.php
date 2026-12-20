@@ -2,6 +2,7 @@
 
 return [
     'script_url' => env('GOOGLE_DRIVE_SCRIPT_URL', env('GOOGLE_SCRIPT_URL')),
+    'guru_pin'   => env('GURU_PORTAL_PIN'),
     'max_bytes'  => (int) env('GOOGLE_DRIVE_MAX_BYTES', 25 * 1024 * 1024),
     'folders'    => [
         'foto' => [

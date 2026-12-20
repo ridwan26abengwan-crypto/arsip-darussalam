@@ -1,0 +1,122 @@
+<?php
+namespace App\Http\Controllers;
+
+use App\Models\Arsip;
+use App\Models\ArsipFile;
+use App\Services\GoogleSheetService;
+use Illuminate\Http\Request;
+
+class KirimArsipController extends Controller
+{
+    public const UNITS = [
+        'MIS Darussalam (Madrasah Ibtidaiyah)',
+    ];
+
+    public const KATEGORI = [
+        'Dokumentasi Kegiatan Sekolah / Pembelajaran' => 'dokumentasi',
+        'Administrasi / Dokumen Guru'                 => 'file',
+        'Laporan Kegiatan'                            => 'file',
+        'Lainnya'                                     => 'file',
+    ];
+
+    public function form()
+    {
+        return view('kirim-arsip.form', [
+            'units' => self::UNITS,
+            'kategori' => array_keys(self::KATEGORI),
+            'pinAktif' => !empty(config('arsip_drive.guru_pin')),
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $pin = (string) config('arsip_drive.guru_pin');
+        if ($pin === '') {
+            return back()->withInput()->withErrors(['pin' => 'Portal belum aktif: PIN guru belum diatur oleh admin.']);
+        }
+
+        $data = $request->validate([
+            'nama_guru' => 'required|string|max:255',
+            'unit_guru' => 'required|string|max:255',
+            'mapel_guru' => 'required|string|max:255',
+            'kategori' => 'required|in:' . implode(',', array_map(fn($k) => str_replace(',', '', $k), array_keys(self::KATEGORI))),
+            'nama_arsip' => 'required|string|max:255',
+            'tanggal' => 'required|date',
+            'keterangan' => 'nullable|string|max:2000',
+            'files' => 'required|array|min:1|max:10',
+            'files.*' => 'file|max:10240|mimes:pdf,jpg,jpeg,png,docx,xlsx',
+            'pin' => 'required|string',
+        ], [
+            'files.required' => 'Pilih minimal satu file.',
+            'files.*.max' => 'Ukuran tiap file maksimal 10 MB.',
+            'files.*.mimes' => 'Format file harus PDF, JPG, PNG, DOCX, atau XLSX.',
+        ]);
+
+        if (!hash_equals($pin, trim($data['pin']))) {
+            return back()->withInput($request->except('pin'))->withErrors(['pin' => 'PIN guru salah.']);
+        }
+
+        $jenis = self::KATEGORI[$data['kategori']];
+
+        $ket = trim(
+            'Dikirim oleh: ' . $data['nama_guru'] . ' (' . $data['unit_guru'] . ', ' . $data['mapel_guru'] . ')'
+            . '. Kategori: ' . $data['kategori']
+            . ($data['keterangan'] ? '. ' . $data['keterangan'] : '')
+        );
+
+        $arsip = Arsip::create([
+            'nama_arsip' => $data['nama_arsip'],
+            'jenis' => $jenis,
+            'tanggal' => $data['tanggal'],
+            'keterangan' => $ket,
+            'nama_guru' => $data['nama_guru'],
+            'unit_guru' => $data['unit_guru'],
+            'mapel_guru' => $data['mapel_guru'],
+            'kategori_kirim' => $data['kategori'],
+            'sumber' => 'portal-guru',
+        ]);
+
+        $driveFiles = [];
+        $maxDrive = (int) config('arsip_drive.max_bytes', 25 * 1024 * 1024);
+        $stamp = date('Ymd_His');
+
+        foreach ($request->file('files') as $file) {
+            $path = $file->store('arsip/' . $jenis, 'public');
+            ArsipFile::create([
+                'arsip_id' => $arsip->id,
+                'nama_file' => $file->getClientOriginalName(),
+                'path_file' => $path,
+                'tipe_file' => $file->getClientOriginalExtension(),
+                'ukuran' => $file->getSize(),
+            ]);
+
+            if ($file->getSize() <= $maxDrive) {
+                $name = $stamp . '_' . $file->getClientOriginalName();
+                $driveFiles[] = [
+                    'nama_file' => $name,
+                    'name' => $name,
+                    'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
+                    'base64' => base64_encode(file_get_contents($file->getRealPath())),
+                ];
+            }
+        }
+
+        // Spreadsheet + Drive lewat Google Apps Script (format sama dengan form admin)
+        GoogleSheetService::kirim([
+            'tipe' => 'arsip',
+            'tanggal' => (string) $arsip->tanggal,
+            'jenis' => $jenis,
+            'nama_arsip' => $arsip->nama_arsip,
+            'keterangan' => $ket,
+            'nama_guru' => $data['nama_guru'],
+            'unit' => $data['unit_guru'],
+            'mapel' => $data['mapel_guru'],
+            'kategori' => $data['kategori'],
+            'sumber' => 'portal-guru',
+            'jumlah_file' => count($driveFiles),
+            'files' => $driveFiles,
+        ]);
+
+        return redirect()->route('kirim-arsip')->with('success', 'Dokumen berhasil dikirim dan tersimpan di arsip. Terima kasih, ' . $data['nama_guru'] . '.');
+    }
+}
