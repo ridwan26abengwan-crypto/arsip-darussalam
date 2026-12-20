@@ -5,7 +5,9 @@ use App\Models\Arsip;
 use App\Models\ArsipFile;
 use App\Services\GoogleDriveScriptService;
 use App\Services\GoogleSheetService;
+use App\Support\KategoriArsip;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class KirimArsipController extends Controller
 {
@@ -13,18 +15,11 @@ class KirimArsipController extends Controller
         'MIS Darussalam (Madrasah Ibtidaiyah)',
     ];
 
-    public const KATEGORI = [
-        'Dokumentasi Kegiatan Sekolah / Pembelajaran' => 'dokumentasi',
-        'Administrasi / Dokumen Guru'                 => 'file',
-        'Laporan Kegiatan'                            => 'file',
-        'Lainnya'                                     => 'file',
-    ];
-
     public function form()
     {
         return view('kirim-arsip.form', [
             'units' => self::UNITS,
-            'kategori' => array_keys(self::KATEGORI),
+            'kategori' => KategoriArsip::nama(),
             'pinAktif' => !empty(config('arsip_drive.guru_pin')),
         ]);
     }
@@ -40,7 +35,7 @@ class KirimArsipController extends Controller
             'nama_guru' => 'required|string|max:255',
             'unit_guru' => 'required|string|max:255',
             'mapel_guru' => 'required|string|max:255',
-            'kategori' => 'required|in:' . implode(',', array_map(fn($k) => str_replace(',', '', $k), array_keys(self::KATEGORI))),
+            'kategori' => ['required', Rule::in(KategoriArsip::nama())],
             'nama_arsip' => 'required|string|max:255',
             'tanggal' => 'required|date',
             'keterangan' => 'nullable|string|max:2000',
@@ -58,7 +53,7 @@ class KirimArsipController extends Controller
         }
 
         // Jenis ditentukan dari kategori DAN isi file: ada foto/video -> dokumentasi.
-        $jenis = self::KATEGORI[$data['kategori']];
+        $jenis = KategoriArsip::jenisDari($data['kategori']);
         $kategoriFile = [];
         foreach ($request->file('files') as $i => $f) {
             $ext = strtolower($f->getClientOriginalExtension() ?: pathinfo($f->getClientOriginalName(), PATHINFO_EXTENSION));
@@ -128,6 +123,7 @@ class KirimArsipController extends Controller
             'unit' => $data['unit_guru'],
             'mapel' => $data['mapel_guru'],
             'kategori' => $data['kategori'],
+            'kategori_arsip' => $data['kategori'],
             'kategori_file' => array_values(array_unique($kategoriFile)),
             'sumber' => 'portal-guru',
             'jumlah_file' => count($driveFiles),
@@ -138,7 +134,7 @@ class KirimArsipController extends Controller
         // setelah respons dikirim agar browser guru tidak menunggu / timeout.
         ignore_user_abort(true);
         @set_time_limit(180);
-        $meta = ['nama_arsip' => $arsip->nama_arsip, 'tanggal' => (string) $arsip->tanggal, 'keterangan' => $ket];
+        $meta = ['kategori_arsip' => $data['kategori'], 'nama_arsip' => $arsip->nama_arsip, 'tanggal' => (string) $arsip->tanggal, 'keterangan' => $ket];
         app()->terminating(function () use ($payload, $uploads, $jenis, $meta) {
             // Satu upload per file ke Drive dengan kategori foto/video/file (menentukan folder Drive)
             foreach ($uploads as [$file, $kat]) {
