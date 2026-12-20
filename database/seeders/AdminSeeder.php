@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Hash;
 
 class AdminSeeder extends Seeder {
     public function run(): void {
-        User::updateOrCreate(
+        User::firstOrCreate(
             ['username' => 'ADMIN MIS DARUSSALAM'],
             [
                 'name' => 'Admin Utama MIS Darussalam',
