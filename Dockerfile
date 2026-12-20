@@ -15,6 +15,9 @@ ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
     && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
 
+# Default PHP limits (upload_max_filesize=2M, post_max_size=8M) reject normal phone photos
+RUN printf "upload_max_filesize=64M\npost_max_size=256M\nmax_file_uploads=20\nmemory_limit=512M\nmax_execution_time=180\n" > /usr/local/etc/php/conf.d/uploads.ini
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
