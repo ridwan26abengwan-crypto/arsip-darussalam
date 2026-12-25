@@ -139,6 +139,8 @@
     </form>
 </div>
 
+@include('components.loading')
+
 <aside class="w-64 bg-gradient-to-b from-[#0B4D2B] via-[#0F5A34] to-[#07361E] text-white flex flex-col justify-between min-h-screen p-5 shrink-0 shadow-2xl border-r-[3px] border-[#D4AF37]/60 z-20 sticky top-0 h-screen overflow-y-auto shrink-0">
     <div>
         <div class="pb-5 mb-6 border-b border-[#E8C872]/30 flex items-center gap-3">
